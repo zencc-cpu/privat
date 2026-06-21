@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Jujur ICAA</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
+    <style>
+        /* ----- RESET & DASAR ----- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #1a0e0e;
+            overflow-x: hidden;
+            padding: 16px;
+            padding-bottom: 120px;
+        }
+
+        /* ----- VIDEO BACKGROUND ----- */
+        .bg-video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            object-fit: cover;
+            pointer-events: none;
+        }
+
+        .bg-video-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.50);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ----- KONTEN UTAMA ----- */
+        .main-wrapper {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 520px;
+            margin: 0 auto;
+            min-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 16px 140px 16px;
+        }
+
+        /* ----- KARTU ----- */
+        .card {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 32px;
+            padding: 32px 24px;
+            width: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            animation: fadeUp 0.6s ease forwards;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes fadeUp {
+            0% {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ----- TYPOGRAPHY ----- */
+        .judul {
+            font-size: 28px;
+            font-weight: 700;
+            text-align: center;
+            color: #fff;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            line-height: 1.3;
+            margin-bottom: 10px;
+            letter-spacing: 0.5px;
+        }
+
+        .judul span {
+            display: inline-block;
+            background: linear-gradient(135deg, #f7979e, #fdc6b0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .sub-judul {
+            font-size: 20px;
+            font-weight: 600;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.9);
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+            margin-bottom: 24px;
+        }
+
+        .sub-judul .emoji-big {
+            font-size: 32px;
+            display: inline-block;
+        }
+
+        /* ----- TEKS SURAT ----- */
+        .surat-text {
+            font-family: 'Playfair Display', 'Georgia', serif;
+            color: rgba(255, 255, 255, 0.92);
+            font-size: 16px;
+            line-height: 1.9;
+            text-align: left;
+            width: 100%;
+            padding: 8px 4px;
+            max-height: 380px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+            margin-bottom: 20px;
+            font-weight: 400;
+            letter-spacing: 0.4px;
+            background: rgba(0, 0, 0, 0.15);
+            border-radius: 16px;
+            padding: 16px 18px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            font-style: normal;
+            min-height: 120px;
+        }
+
+        .surat-text::-webkit-scrollbar {
+            width: 4px;
+        }
+        .surat-text::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .surat-text::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+
+        .surat-text .highlight {
+            color: #fdc6b0;
+            font-weight: 600;
+            font-style: italic;
+        }
+
+        .surat-text .emoji-large {
+            font-size: 22px;
+        }
+
+        .typing-cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1em;
+            background: #fdc6b0;
+            margin-left: 2px;
+            vertical-align: text-bottom;
+            animation: blink 0.7s step-end infinite;
+        }
+
+        @keyframes blink {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0;
+            }
+        }
+
+        /* ----- TOMBOL ----- */
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            justify-content: center;
+            width: 100%;
+            margin-top: 8px;
+            position: relative;
+        }
+
+        .btn {
+            padding: 14px 40px;
+            border: none;
+            border-radius: 60px;
+            font-size: 18px;
+            font-weight: 700;
+            font-family: 'Quicksand', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
+            flex: 1;
+            min-width: 120px;
+            text-align: center;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn:active {
+            transform: scale(0.94);
+        }
+
+        .btn-blue {
+            background: linear-gradient(135deg, #4a8ed9, #357abd);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .btn-blue:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 12px 32px rgba(74, 142, 217, 0.5);
+        }
+
+        .btn-red {
+            background: linear-gradient(135deg, #d94a4a, #b83232);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        .btn-red:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 12px 32px rgba(217, 74, 74, 0.4);
+        }
+
+        .btn-red-blank {
+            background: linear-gradient(135deg, #d94a4a, #b83232);
+            color: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            min-width: 80px;
+            flex: 0.6;
+            position: relative;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+            z-index: 5;
+            touch-action: none;
+        }
+        .btn-red-blank::after {
+            content: 'enggak';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 24px;
+            color: #fff;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            pointer-events: none;
+        }
+        .btn-red-blank:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 12px 32px rgba(217, 74, 74, 0.4);
+        }
+        .btn-red-blank.evading {
+            cursor: default;
+        }
+        .btn-red-blank.evading:hover {
+            transform: translateY(0) scale(1);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-pink {
+            background: linear-gradient(135deg, #f7979e, #f5a8a0);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .btn-pink:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 12px 32px rgba(247, 151, 158, 0.5);
+        }
+
+        .btn-green {
+            background: linear-gradient(135deg, #5cb885, #3d9e6a);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .btn-green:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 12px 32px rgba(92, 184, 133, 0.5);
+        }
+
+        .btn-matcha {
+            background: linear-gradient(135deg, #7bc6a4, #4e9f7a);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .btn-matcha:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 12px 32px rgba(123, 198, 164, 0.5);
+        }
+
+        .btn-wa-red {
+            background: linear-gradient(135deg, #d94a4a, #b83232);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        .btn-wa-red:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 12px 32px rgba(217, 74, 74, 0.4);
+        }
+
+        .hint-text {
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 12px;
+            margin-top: 12px;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
+        .hint-text .emoji {
+            font-size: 16px;
+        }
+
+        .btn-heartbeat {
+            animation: heartbeat 1.2s ease-in-out infinite;
+        }
+
+        .btn-glow {
+            box-shadow: 0 0 30px rgba(74, 142, 217, 0.7), 0 8px 24px rgba(0, 0, 0, 0.3) !important;
+            border-color: rgba(255, 255, 255, 0.5) !important;
+        }
+
+        @keyframes heartbeat {
+            0%,
+            100% {
+                transform: scale(1);
+            }
+            25% {
+                transform: scale(1.06);
+            }
+            50% {
+                transform: scale(1);
+            }
+            75% {
+                transform: scale(1.06);
+            }
+        }
+
+        .spacer {
+            height: 8px;
+        }
+
+        .bg-video-fallback {
+            display: none;
+        }
+
+        /* ----- CANVAS CONFETTI ----- */
+        #confettiCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* ----- TOAST ----- */
+        .toast {
+            position: fixed;
+            bottom: 130px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 16px 32px;
+            border-radius: 60px;
+            color: #fff;
+            font-size: 18px;
+            font-weight: 600;
+            z-index: 999;
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+            pointer-events: none;
+            white-space: nowrap;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        .toast .toast-emoji {
+            font-size: 24px;
+            margin-right: 10px;
+        }
+
+        /* =============================================
+                   SPOTIFY-STYLE AUDIO PLAYER
+                ============================================= */
+        .spotify-player {
+            position: fixed;
+            bottom: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+            width: 94%;
+            max-width: 520px;
+            background: rgba(18, 18, 18, 0.92);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-radius: 16px;
+            padding: 14px 16px 12px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.7);
+            transition: all 0.3s ease;
+        }
+
+        .spotify-player-inner {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* ---- Album Art ---- */
+        .spotify-album {
+            flex-shrink: 0;
+            width: 52px;
+            height: 52px;
+            border-radius: 8px;
+            background: linear-gradient(145deg, #2d1b1b, #1a0e0e);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .spotify-album .album-cover {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 8px;
+            display: block;
+        }
+
+        .spotify-album .album-icon {
+            font-size: 26px;
+            color: rgba(255, 255, 255, 0.5);
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+            user-select: none;
+        }
+
+        /* ---- Song Info ---- */
+        .spotify-song-info {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 1px;
+        }
+
+        .spotify-song-title {
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 700;
+            font-size: 15px;
+            color: #fff;
+            letter-spacing: 0.2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.3;
+        }
+
+        .spotify-song-artist {
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 400;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.5);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            letter-spacing: 0.2px;
+        }
+
+        /* ---- Play Button ---- */
+        .spotify-play-btn {
+            flex-shrink: 0;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: #1db954;
+            color: #000;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 16px rgba(29, 185, 84, 0.3);
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 700;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .spotify-play-btn:hover {
+            transform: scale(1.06);
+            box-shadow: 0 6px 24px rgba(29, 185, 84, 0.4);
+        }
+
+        .spotify-play-btn:active {
+            transform: scale(0.92);
+        }
+
+        .spotify-play-btn.paused {
+            background: #1db954;
+            color: #000;
+        }
+
+        /* ---- Progress Bar ---- */
+        .spotify-progress-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+            padding: 0 2px;
+        }
+
+        .spotify-time {
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 400;
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.4);
+            flex-shrink: 0;
+            min-width: 36px;
+            text-align: center;
+            letter-spacing: 0.3px;
+            tab-size: 4;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .spotify-seek-wrap {
+            flex: 1;
+            position: relative;
+            height: 4px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            touch-action: none;
+        }
+
+        .spotify-seek-wrap .seek-fill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            border-radius: 4px;
+            background: #1db954;
+            width: 0%;
+            pointer-events: none;
+            transition: width 0.05s linear;
+        }
+
+        .spotify-seek-wrap .seek-fill::after {
+            content: '';
+            position: absolute;
+            right: -6px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #1db954;
+            box-shadow: 0 0 12px rgba(29, 185, 84, 0.5);
+            opacity: 0;
+            transition: opacity 0.15s ease;
+        }
+
+        .spotify-seek-wrap:hover .seek-fill::after,
+        .spotify-seek-wrap.active .seek-fill::after {
+            opacity: 1;
+        }
+
+        .spotify-seek-wrap input[type="range"] {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+            z-index: 2;
+            margin: 0;
+            touch-action: none;
+        }
+
+        .spotify-seek-wrap input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #1db954;
+            cursor: pointer;
+            box-shadow: 0 0 16px rgba(29, 185, 84, 0.4);
+            margin-top: -4px;
+            opacity: 0;
+            transition: opacity 0.15s ease;
+        }
+
+        .spotify-seek-wrap:hover input[type="range"]::-webkit-slider-thumb,
+        .spotify-seek-wrap.active input[type="range"]::-webkit-slider-thumb {
+            opacity: 1;
+        }
+
+        .spotify-seek-wrap input[type="range"]::-moz-range-thumb {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #1db954;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 0 16px rgba(29, 185, 84, 0.4);
+            opacity: 0;
+            transition: opacity 0.15s ease;
+        }
+
+        .spotify-seek-wrap:hover input[type="range"]::-moz-range-thumb,
+        .spotify-seek-wrap.active input[type="range"]::-moz-range-thumb {
+            opacity: 1;
+        }
+
+        /* ---- Speed Control (Spotify style) ---- */
+        .spotify-speed-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+            margin-left: 4px;
+        }
+
+        .spotify-speed-wrap .speed-label {
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 600;
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.4);
+            min-width: 28px;
+            text-align: center;
+            letter-spacing: 0.2px;
+        }
+
+        .spotify-speed-wrap input[type="range"] {
+            width: 44px;
+            height: 3px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            outline: none;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .spotify-speed-wrap input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .spotify-speed-wrap input[type="range"]::-webkit-slider-thumb:hover {
+            background: #1db954;
+        }
+
+        .spotify-speed-wrap input[type="range"]::-moz-range-thumb {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            border: none;
+            transition: background 0.2s;
+        }
+
+        .spotify-speed-wrap input[type="range"]::-moz-range-thumb:hover {
+            background: #1db954;
+        }
+
+        /* ---- Responsive Spotify ---- */
+        @media (max-width: 480px) {
+            .spotify-player {
+                padding: 12px 12px 10px 12px;
+                border-radius: 14px;
+                bottom: 10px;
+                width: 96%;
+            }
+
+            .spotify-album {
+                width: 44px;
+                height: 44px;
+            }
+            .spotify-album .album-icon {
+                font-size: 20px;
+            }
+
+            .spotify-song-title {
+                font-size: 13px;
+            }
+            .spotify-song-artist {
+                font-size: 11px;
+            }
+
+            .spotify-play-btn {
+                width: 36px;
+                height: 36px;
+                font-size: 15px;
+            }
+
+            .spotify-time {
+                font-size: 10px;
+                min-width: 30px;
+            }
+
+            .spotify-speed-wrap input[type="range"] {
+                width: 32px;
+            }
+            .spotify-speed-wrap .speed-label {
+                font-size: 10px;
+                min-width: 24px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .spotify-player {
+                padding: 10px 10px 8px 10px;
+                border-radius: 12px;
+            }
+            .spotify-album {
+                width: 38px;
+                height: 38px;
+            }
+            .spotify-album .album-icon {
+                font-size: 17px;
+            }
+            .spotify-song-title {
+                font-size: 12px;
+            }
+            .spotify-song-artist {
+                font-size: 10px;
+            }
+            .spotify-play-btn {
+                width: 32px;
+                height: 32px;
+                font-size: 13px;
+            }
+            .spotify-time {
+                font-size: 9px;
+                min-width: 26px;
+            }
+            .spotify-speed-wrap input[type="range"] {
+                width: 28px;
+            }
+            .spotify-speed-wrap .speed-label {
+                font-size: 9px;
+                min-width: 20px;
+            }
+        }
+
+        /* ---- status bar (pemberitahuan) ---- */
+        .spotify-status {
+            font-family: 'Quicksand', sans-serif;
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.2);
+            text-align: center;
+            margin-top: 6px;
+            letter-spacing: 0.3px;
+            user-select: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- VIDEO BACKGROUND -->
+    <video class="bg-video" id="bgVideo" autoplay muted loop playsinline preload="auto">
+        <source src="https://www.image2url.com/r2/default/videos/1782070183156-4c43c4ed-843c-4d76-914b-c11a04102878.mp4" type="video/mp4" />
+        <div class="bg-video-fallback"></div>
+    </video>
+    <div class="bg-video-overlay"></div>
+
+    <!-- CANVAS CONFETTI -->
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast">
+        <span class="toast-emoji">😝</span>
+        ya harus <strong>Mau</strong> dong!
+    </div>
+
+    <!-- MAIN WRAPPER -->
+    <div class="main-wrapper">
+
+        <!-- ====== SCREEN 1 ====== -->
+        <div class="card" id="cardContainer">
+            <div class="screen active" id="screen1">
+                <div class="judul">
+                    <span>JUJUR ICAA</span>
+                </div>
+                <div class="judul" style="font-size:22px; margin-top:-4px;">
+                    AKU MAU NYATAIN PERASAAN AKU KE KAMU
+                </div>
+                <div class="sub-judul">
+                    BOLEH GAK? <span class="emoji-big"></span>
+                </div>
+
+                <div class="btn-group" id="btnGroup1">
+                    <button class="btn btn-blue btn-heartbeat" id="btnMau1">
+                        boleh zen
+                    </button>
+                    <button class="btn btn-red-blank" id="btnTidak1">
+                        <!-- kosong, teks via ::after -->
+                    </button>
+                </div>
+                <div class="hint-text">
+                    <span class="emoji"></span>
+                </div>
+            </div>
+
+            <!-- ====== SCREEN 2 ====== -->
+            <div class="screen" id="screen2">
+                <div class="judul" style="font-size:20px; margin-bottom:6px;">
+                    <span>💌 buat icaa</span>
+                </div>
+
+                <div class="surat-text" id="suratText">
+                    <!-- Akan diisi oleh JavaScript dengan efek typing -->
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-matcha" id="btnMau2">
+                        Mau 🍵
+                    </button>
+                    <button class="btn btn-wa-red" id="btnTidak2">
+                        Enggak 💔
+                    </button>
+                </div>
+                <div class="hint-text" style="margin-top:10px;">
+                    <span class="emoji"></span> klik seng hijau ngko tak tumbasne  matcha~😝
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =============================================
+    SPOTIFY-STYLE AUDIO PLAYER
+    ============================================= -->
+    <div class="spotify-player" id="spotifyPlayer">
+        <!-- Baris atas: album + info + play -->
+        <div class="spotify-player-inner">
+            <!-- Album Art -->
+            <div class="spotify-album" id="albumArt">
+                <span class="album-icon">🎵</span>
+            </div>
+
+            <!-- Info Lagu -->
+            <div class="spotify-song-info">
+                <div class="spotify-song-title" id="songTitle">Surat Cinta Untuk Starla</div>
+                <div class="spotify-song-artist" id="songArtist">Virgoun</div>
+            </div>
+
+            <!-- Play / Pause -->
+            <button class="spotify-play-btn paused" id="spotifyPlayBtn" aria-label="Play/Pause">
+                ▶
+            </button>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="spotify-progress-wrap">
+            <span class="spotify-time" id="currentTimeDisplay">0:00</span>
+            <div class="spotify-seek-wrap" id="seekWrap">
+                <div class="seek-fill" id="seekFill" style="width:0%;"></div>
+                <input type="range" id="seekSlider" min="0" max="100" value="0" step="0.01" />
+            </div>
+            <span class="spotify-time" id="durationDisplay">0:00</span>
+
+            <!-- Speed Control -->
+            <div class="spotify-speed-wrap">
+                <input type="range" id="speedSlider" min="0.5" max="2.0" step="0.1" value="1.0" />
+                <span class="speed-label" id="speedLabel">1.0×</span>
+            </div>
+        </div>
+
+        <!-- status (opsional) -->
+        <div class="spotify-status" id="playerStatus">● siap diputar</div>
+    </div>
+
+    <!-- ====== AUDIO ELEMENT ====== -->
+    <audio id="bgMusic" preload="auto">
+        <source src="https://mp3tourl.com/audio/1782068678821-84a9eca9-79d0-457f-bfdb-9ad18867c296.mp3" type="audio/mpeg" />
+        Browser kamu tidak support audio.
+    </audio>
+
+    <!-- ====== JAVASCRIPT ====== -->
+    <script>
+        (function() {
+            'use strict';
+
+            // ============================================
+            // 1. ELEMEN
+            // ============================================
+            const screen1 = document.getElementById('screen1');
+            const screen2 = document.getElementById('screen2');
+            const btnMau1 = document.getElementById('btnMau1');
+            const btnTidak1 = document.getElementById('btnTidak1');
+            const btnMau2 = document.getElementById('btnMau2');
+            const btnTidak2 = document.getElementById('btnTidak2');
+            const toast = document.getElementById('toast');
+            const audio = document.getElementById('bgMusic');
+            const playBtn = document.getElementById('spotifyPlayBtn');
+            const seekSlider = document.getElementById('seekSlider');
+            const seekFill = document.getElementById('seekFill');
+            const seekWrap = document.getElementById('seekWrap');
+            const currentTimeDisplay = document.getElementById('currentTimeDisplay');
+            const durationDisplay = document.getElementById('durationDisplay');
+            const speedSlider = document.getElementById('speedSlider');
+            const speedLabel = document.getElementById('speedLabel');
+            const bgVideo = document.getElementById('bgVideo');
+            const suratText = document.getElementById('suratText');
+            const btnGroup1 = document.getElementById('btnGroup1');
+            const playerStatus = document.getElementById('playerStatus');
+            const albumArt = document.getElementById('albumArt');
+
+            let toastTimer = null;
+            let isSeeking = false;
+            let typingTimer = null;
+            let stopTyping = false;
+            let isTypingComplete = false;
+            let isDraggingSeek = false;
+
+            // ============================================
+            // 2. VIDEO LOOP
+            // ============================================
+            if (bgVideo) {
+                bgVideo.addEventListener('ended', function() {
+                    this.currentTime = 0;
+                    this.play().catch(function() {});
+                });
+                bgVideo.play().catch(function() {});
+            }
+
+            // ============================================
+            // 3. TOAST
+            // ============================================
+            function showToast() {
+                if (toastTimer) {
+                    clearTimeout(toastTimer);
+                    toast.classList.remove('show');
+                }
+                void toast.offsetWidth;
+                toast.innerHTML = '<span class="toast-emoji">😝</span> ya harus <strong>Mau</strong> dong!';
+                toast.classList.add('show');
+                toastTimer = setTimeout(function() {
+                    toast.classList.remove('show');
+                    toastTimer = null;
+                }, 2500);
+            }
+
+            // ============================================
+            // 4. FORMAT WAKTU
+            // ============================================
+            function formatTime(seconds) {
+                if (isNaN(seconds) || !isFinite(seconds) || seconds < 0) return '0:00';
+                const m = Math.floor(seconds / 60);
+                const s = Math.floor(seconds % 60);
+                return m + ':' + (s < 10 ? '0' : '') + s;
+            }
+
+            // ============================================
+            // 5. AUDIO PLAYER (Spotify style)
+            // ============================================
+
+            // --- Update Play Button ---
+            function updatePlayButton() {
+                if (audio.paused) {
+                    playBtn.textContent = '▶';
+                    playBtn.classList.add('paused');
+                    playerStatus.textContent = '⏸ dijeda';
+                } else {
+                    playBtn.textContent = '⏸';
+                    playBtn.classList.remove('paused');
+                    playerStatus.textContent = '▶ diputar';
+                }
+            }
+
+            // --- Update Seek & Time ---
+            function updateSeek() {
+                if (!isDraggingSeek && audio.duration && isFinite(audio.duration) && audio.duration > 0) {
+                    const percent = (audio.currentTime / audio.duration) * 100;
+                    seekSlider.value = percent;
+                    seekFill.style.width = percent + '%';
+                    currentTimeDisplay.textContent = formatTime(audio.currentTime);
+                }
+            }
+
+            // --- Update Duration ---
+            function updateDuration() {
+                if (audio.duration && isFinite(audio.duration)) {
+                    durationDisplay.textContent = formatTime(audio.duration);
+                }
+            }
+
+            // --- Play / Pause ---
+            function togglePlay() {
+                if (audio.paused) {
+                    audio.play().catch(function() {
+                        // fallback: user harus interaksi
+                        playerStatus.textContent = '⚠️ klik lagi untuk putar';
+                    });
+                } else {
+                    audio.pause();
+                }
+            }
+
+            playBtn.addEventListener('click', togglePlay);
+
+            // --- Seek (drag) ---
+            seekSlider.addEventListener('mousedown', function(e) {
+                isDraggingSeek = true;
+                seekWrap.classList.add('active');
+                e.preventDefault();
+            });
+
+            seekSlider.addEventListener('touchstart', function(e) {
+                isDraggingSeek = true;
+                seekWrap.classList.add('active');
+                e.preventDefault();
+            });
+
+            seekSlider.addEventListener('input', function() {
+                if (audio.duration && isFinite(audio.duration) && audio.duration > 0) {
+                    const percent = parseFloat(this.value) / 100;
+                    const newTime = percent * audio.duration;
+                    audio.currentTime = newTime;
+                    seekFill.style.width = this.value + '%';
+                    currentTimeDisplay.textContent = formatTime(newTime);
+                }
+            });
+
+            seekSlider.addEventListener('mouseup', function() {
+                isDraggingSeek = false;
+                seekWrap.classList.remove('active');
+                updateSeek();
+            });
+
+            seekSlider.addEventListener('touchend', function() {
+                isDraggingSeek = false;
+                seekWrap.classList.remove('active');
+                updateSeek();
+            });
+
+            // --- Klik pada progress bar (jump to position) ---
+            seekWrap.addEventListener('click', function(e) {
+                if (e.target === seekSlider) return;
+                const rect = this.getBoundingClientRect();
+                const x = (e.clientX || e.pageX) - rect.left;
+                const percent = Math.max(0, Math.min(1, x / rect.width));
+                if (audio.duration && isFinite(audio.duration) && audio.duration > 0) {
+                    const newTime = percent * audio.duration;
+                    audio.currentTime = newTime;
+                    seekSlider.value = percent * 100;
+                    seekFill.style.width = (percent * 100) + '%';
+                    currentTimeDisplay.textContent = formatTime(newTime);
+                }
+            });
+
+            // --- Audio events ---
+            audio.addEventListener('play', updatePlayButton);
+            audio.addEventListener('pause', updatePlayButton);
+            audio.addEventListener('ended', function() {
+                audio.currentTime = 0;
+                updatePlayButton();
+                updateSeek();
+                playerStatus.textContent = '⏹ selesai';
+            });
+
+            audio.addEventListener('timeupdate', function() {
+                if (!isDraggingSeek) updateSeek();
+            });
+
+            audio.addEventListener('loadedmetadata', function() {
+                updateDuration();
+                if (audio.duration && isFinite(audio.duration) && audio.duration > 0) {
+                    seekSlider.max = 100;
+                    seekSlider.value = 0;
+                    seekFill.style.width = '0%';
+                    currentTimeDisplay.textContent = '0:00';
+                    durationDisplay.textContent = formatTime(audio.duration);
+                    playerStatus.textContent = '● siap diputar';
+                }
+            });
+
+            // Jika metadata sudah load sebelum listener dipasang
+            if (audio.readyState >= 1) {
+                updateDuration();
+            }
+
+            // --- Speed Control ---
+            speedSlider.addEventListener('input', function() {
+                const val = parseFloat(this.value);
+                audio.playbackRate = val;
+                speedLabel.textContent = val.toFixed(1) + '×';
+            });
+
+            audio.addEventListener('ratechange', function() {
+                const val = audio.playbackRate;
+                speedSlider.value = val;
+                speedLabel.textContent = val.toFixed(1) + '×';
+            });
+            audio.playbackRate = 1.0;
+
+            // --- Inisialisasi tampilan ---
+            updatePlayButton();
+            updateDuration();
+            if (audio.currentTime === 0) {
+                currentTimeDisplay.textContent = '0:00';
+            }
+
+            // ============================================
+            // 6. TIDAK AUTOPLAY! (hanya preload)
+            // ============================================
+            // Audio sudah di-set preload="auto" tapi tidak di-play otomatis.
+            // User harus menekan tombol play untuk memutar.
+
+            // Tapi kita tetap update status
+            playerStatus.textContent = '● siap diputar';
+
+            // ============================================
+            // 7. CONFETTI SYSTEM
+            // ============================================
+            const canvas = document.getElementById('confettiCanvas');
+            const ctx = canvas.getContext('2d');
+            let confettiPieces = [];
+            let confettiRunning = false;
+            let confettiRAF = null;
+
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+
+            class ConfettiPiece {
+                constructor() {
+                    this.x = Math.random() * canvas.width;
+                    this.y = Math.random() * canvas.height - canvas.height;
+                    this.size = Math.random() * 8 + 4;
+                    this.speedY = Math.random() * 3 + 2;
+                    this.speedX = (Math.random() - 0.5) * 2;
+                    this.rotation = Math.random() * 360;
+                    this.rotationSpeed = (Math.random() - 0.5) * 6;
+                    this.color = `hsl(${Math.random() * 360}, 80%, 60%)`;
+                    this.wobble = Math.random() * 0.02;
+                    this.wobbleOffset = Math.random() * 100;
+                }
+
+                update() {
+                    this.y += this.speedY;
+                    this.x += this.speedX + Math.sin(this.y * this.wobble + this.wobbleOffset) * 0.5;
+                    this.rotation += this.rotationSpeed;
+                }
+
+                draw() {
+                    ctx.save();
+                    ctx.translate(this.x, this.y);
+                    ctx.rotate((this.rotation * Math.PI) / 180);
+                    ctx.fillStyle = this.color;
+                    ctx.shadowColor = 'rgba(0,0,0,0.2)';
+                    ctx.shadowBlur = 4;
+                    if (Math.random() > 0.5) {
+                        ctx.fillRect(-this.size / 2, -this.size / 4, this.size, this.size / 2);
+                    } else {
+                        ctx.beginPath();
+                        ctx.arc(0, 0, this.size / 2, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    ctx.restore();
+                }
+            }
+
+            function launchConfetti(count = 120) {
+                for (let i = 0; i < count; i++) {
+                    confettiPieces.push(new ConfettiPiece());
+                }
+                if (!confettiRunning) {
+                    confettiRunning = true;
+                    animateConfetti();
+                }
+            }
+
+            function animateConfetti() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                let alive = false;
+                for (let i = confettiPieces.length - 1; i >= 0; i--) {
+                    const p = confettiPieces[i];
+                    p.update();
+                    p.draw();
+                    if (p.y < canvas.height + 20) {
+                        alive = true;
+                    } else {
+                        confettiPieces.splice(i, 1);
+                    }
+                }
+                if (alive || confettiPieces.length > 0) {
+                    confettiRAF = requestAnimationFrame(animateConfetti);
+                } else {
+                    confettiRunning = false;
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+
+            function triggerConfetti() {
+                confettiPieces = [];
+                if (confettiRAF) {
+                    cancelAnimationFrame(confettiRAF);
+                    confettiRAF = null;
+                }
+                confettiRunning = false;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                launchConfetti(150);
+                setTimeout(function() {
+                    launchConfetti(100);
+                }, 400);
+                setTimeout(function() {
+                    launchConfetti(80);
+                }, 800);
+            }
+
+            // ============================================
+            // 8. TOMBOL "ENGGAK" KABUR
+            // ============================================
+            let evadeActive = true;
+
+            function getCenter(el) {
+                const rect = el.getBoundingClientRect();
+                return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+            }
+
+            function moveButtonAway(clientX, clientY) {
+                if (!evadeActive) return;
+                const rect = btnTidak1.getBoundingClientRect();
+                const cx = rect.left + rect.width / 2;
+                const cy = rect.top + rect.height / 2;
+                const dx = clientX - cx;
+                const dy = clientY - cy;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+
+                if (dist < 120 && dist > 5) {
+                    const angle = Math.atan2(dy, dx);
+                    const force = Math.min(120, 120 - dist);
+                    const moveX = Math.cos(angle) * -force * 0.9;
+                    const moveY = Math.sin(angle) * -force * 0.9;
+
+                    const parentRect = btnGroup1.getBoundingClientRect();
+                    const maxX = (parentRect.width - rect.width) / 2;
+                    const maxY = (parentRect.height - rect.height) / 2;
+
+                    const finalX = Math.max(-maxX, Math.min(maxX, moveX));
+                    const finalY = Math.max(-maxY, Math.min(maxY, moveY));
+
+                    btnTidak1.style.transform = `translate(${finalX}px, ${finalY}px)`;
+                    btnTidak1.classList.add('evading');
+                } else {
+                    btnTidak1.style.transform = 'translate(0, 0)';
+                    setTimeout(function() {
+                        btnTidak1.classList.remove('evading');
+                    }, 100);
+                }
+            }
+
+            document.addEventListener('mousemove', function(e) {
+                moveButtonAway(e.clientX, e.clientY);
+            });
+
+            document.addEventListener('touchmove', function(e) {
+                const touch = e.touches[0];
+                if (touch) {
+                    moveButtonAway(touch.clientX, touch.clientY);
+                }
+            }, { passive: true });
+
+            btnTidak1.addEventListener('click', function(e) {
+                e.preventDefault();
+                showToast();
+                btnMau1.classList.add('btn-glow');
+                btnMau1.classList.add('btn-heartbeat');
+                btnTidak1.style.transform = 'scale(0.85)';
+                setTimeout(function() {
+                    btnTidak1.style.transform = '';
+                }, 200);
+                btnMau1.style.animation = 'none';
+                void btnMau1.offsetWidth;
+                btnMau1.style.animation = 'heartbeat 0.6s ease-in-out 3';
+                setTimeout(function() {
+                    btnMau1.style.animation = '';
+                    btnMau1.classList.add('btn-heartbeat');
+                }, 2000);
+            });
+
+            // ============================================
+            // 9. TOMBOL "boleh zen" -> pindah ke screen 2
+            // ============================================
+            btnMau1.addEventListener('click', function(e) {
+                e.preventDefault();
+                triggerConfetti();
+
+                btnMau1.classList.remove('btn-glow');
+                screen1.classList.remove('active');
+                screen2.classList.add('active');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+
+                evadeActive = false;
+                startTyping();
+            });
+
+            // ============================================
+            // 10. TYPING EFFECT
+            // ============================================
+            const suratHTML = `
+                jujur ca aku asline uwes seneng awakmu ket sue ket pas kelas 8 kae,
+                aku seneng awkmu mergo gojlokan e pak yusuf kae.. sek inget to?
+                seng aku lunggoh karo kesya kuwi nah wi pak yusuf omong
+                <span class="highlight">"Zen awkmu due ser" an gak nde sekolahan iki."</span>
+                terus aku jawab <span class="highlight">"boten enten pak"</span>,
+                barngunu pak yusuf omong <span class="highlight">"tak takoni jujur we seneng cah wedok gak.."</span>
+                terus aku jawab <span class="highlight">"boten pakk..."</span>
+                bar ngunu ch2 pdo guyu kabeh terus awkmu karo mila omong
+                <span class="highlight">"paling zen karo kesya gay"</span> 🗿
+                padahal yo gak.. aku sek durung nemu type ku iki...
+                eruh e type ku donge koyok <span class="highlight">awkmu ca</span>...
+                mbuh we gelem po gak nerimo nek sak umpomo awkmu dadi pacarku..
+                yowes ngunu tok se enggk e wes gelem moco nak ku ngetik iki wkwkwk..
+                <br /><br />
+                jujur ya ca awkmu gelem gk dadi pacarku?
+                nggk usah jawab sek gpp, tapi tetep tak tunggu kepastianmu..
+                <span class="emoji-large">🤞</span>
+                <br /><br />
+                woo Iyo.. aku sengojo merhatikno awkmu pas gae donat kae awkmu toping e gae matcha yo?🤣 seneng matcha po?
+                ngko tak tumbas ne matcha nek awkmu gelem <span class="emoji-large">😝</span>
+            `;
+
+            function startTyping() {
+                if (typingTimer) {
+                    clearTimeout(typingTimer);
+                    typingTimer = null;
+                }
+                stopTyping = false;
+                isTypingComplete = false;
+
+                suratText.innerHTML = '';
+                const cursor = document.createElement('span');
+                cursor.className = 'typing-cursor';
+                cursor.id = 'typingCursor';
+                suratText.appendChild(cursor);
+
+                const tokens = [];
+                let i = 0;
+                const html = suratHTML.trim();
+                while (i < html.length) {
+                    if (html[i] === '<') {
+                        let j = html.indexOf('>', i);
+                        if (j !== -1) {
+                            tokens.push({ type: 'tag', content: html.substring(i, j + 1) });
+                            i = j + 1;
+                        } else {
+                            tokens.push({ type: 'text', content: html[i] });
+                            i++;
+                        }
+                    } else {
+                        tokens.push({ type: 'text', content: html[i] });
+                        i++;
+                    }
+                }
+
+                let tokenIndex = 0;
+                let charIndex = 0;
+
+                function typeNextToken() {
+                    if (stopTyping || tokenIndex >= tokens.length) {
+                        const cursorEl = document.getElementById('typingCursor');
+                        if (cursorEl) cursorEl.remove();
+                        isTypingComplete = true;
+                        return;
+                    }
+
+                    const token = tokens[tokenIndex];
+
+                    if (token.type === 'tag') {
+                        const cursorEl = document.getElementById('typingCursor');
+                        if (cursorEl) {
+                            const temp = document.createElement('span');
+                            temp.innerHTML = token.content;
+                            while (temp.firstChild) {
+                                cursorEl.parentNode.insertBefore(temp.firstChild, cursorEl);
+                            }
+                        } else {
+                            suratText.innerHTML += token.content;
+                        }
+                        tokenIndex++;
+                        typingTimer = setTimeout(typeNextToken, 10);
+                    } else {
+                        const text = token.content;
+                        if (charIndex < text.length) {
+                            const char = text[charIndex];
+                            const cursorEl = document.getElementById('typingCursor');
+                            if (cursorEl) {
+                                const textNode = document.createTextNode(char);
+                                cursorEl.parentNode.insertBefore(textNode, cursorEl);
+                            } else {
+                                suratText.innerHTML += char;
+                            }
+                            charIndex++;
+                            suratText.scrollTop = suratText.scrollHeight;
+                            const speed = Math.random() * 15 + 20;
+                            typingTimer = setTimeout(typeNextToken, speed);
+                        } else {
+                            tokenIndex++;
+                            charIndex = 0;
+                            typingTimer = setTimeout(typeNextToken, 15);
+                        }
+                    }
+                }
+
+                typingTimer = setTimeout(typeNextToken, 300);
+            }
+
+            // ============================================
+            // 11. TOMBOL DI SCREEN 2
+            // ============================================
+            btnMau2.addEventListener('click', function(e) {
+                e.preventDefault();
+                triggerConfetti();
+                const url = 'https://wa.me/6285185402752?text=Zen%20aku%20gelem%20dadi%20pacarmu%20kok..';
+                window.open(url, '_blank');
+            });
+
+            btnTidak2.addEventListener('click', function(e) {
+                e.preventDefault();
+                const url =
+                    'https://wa.me/6285185402752?text=sepurane%20ya%20zen%20aku%20nolak%20dadi%20pacarmu%20mergo...(kasih%20alasan)';
+                window.open(url, '_blank');
+            });
+
+            // ============================================
+            // 12. INISIALISASI
+            // ============================================
+            // Tampilkan durasi jika sudah load
+            if (audio.readyState >= 1) {
+                updateDuration();
+            } else {
+                audio.addEventListener('loadedmetadata', function() {
+                    updateDuration();
+                });
+            }
+
+            // Status awal
+            playerStatus.textContent = '● siap diputar';
+            currentTimeDisplay.textContent = '0:00';
+            durationDisplay.textContent = '0:00';
+
+            console.log('💚 Siap nembak Ca! Jangan lupa klik MAU ya!');
+            console.log('🎵 Spotify-style player: Surat Cinta Untuk Starla — Virgoun');
+            console.log('▶️  Tidak autoplay, kamu bisa pause kapan saja!');
+
+        })();
+    </script>
+
+</body>
+</html>
